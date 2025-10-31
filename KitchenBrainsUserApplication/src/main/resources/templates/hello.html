@@ -1,0 +1,943 @@
+<!--DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+    <head>
+        <title>Hello World!</title>
+    </head>
+    <body>
+        <h1 th:inline="text">Hello <span th:remove="tag" sec:authentication="name">thymeleaf</span>!</h1>
+        <form th:action="@{/logout}" method="post">
+            <input type="submit" value="Sign Out"/>
+        </form>
+    </body>
+</html-->
+
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org"
+	xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+
+<head>
+	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>KitchenBrains - JSON Editor</title>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<!-- Fonts and Icons -->
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" />
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+
+	<link rel="stylesheet" type="text/css" href="/external-files/ApplicationFiles/CSS/dasboard.css">
+	<!--link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" /-->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+
+<body>
+	<!-- Top Navigation Bar -->
+	<div class="topnav">
+		<a href="#" class="logo-link">
+			<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="Company Logo" class="company-logo" />
+		</a>
+		<div class="nav-links" id="navLinks">
+			<span id="SoftWareVersion">SoftWareVersion : 01-001-01</span>
+			<a href="https://www.kitchenbrains.com/our-story">About</a>
+			<a href="https://www.kitchenbrains.com/">Contact</a>
+			<div class="dropdown-container">
+				<button class="device-option-button" onclick="toggleDeviceOptions()">
+					<i class="fas fa-laptop" style="margin-right:8px;"></i>
+					<span id="stationname" remove="tag" sec:authentication="name">thymeleaf</span>
+					<i class="fa-solid fa-caret-down" style="margin-left:8px;"></i>
+				</button>
+
+				<div class="dropdown-option" id="deviceOptionDropdown">
+					<button class="dropdown-btn" type="button" id="uploadButton">Transfer<i
+							class="fa-solid fa-cloud-upload" style="margin-left:8px;"></i></button>
+							
+							<button class="dropdown-btn" type="button" id="DisconnectBtn">Disconnect<i class="fa-solid fa-sign-out"
+															style="margin-left:8px;"></i></button>
+					<!-- Disconnect form -->
+					<form th:action="@{/logout}" method="post" style="margin:0;" hidden>
+						<button type="submit" class="dropdown-btn" id="transferButton">
+							Disconnect
+							<i class="fa-solid fa-sign-out" style="margin-left:8px;"></i>
+						</button>
+					</form>
+				</div>
+			</div>
+
+		</div>
+		<a href="javascript:void(0);" class="icon" onclick="toggleNav()" aria-label="Toggle Navigation">
+			<i class="fa fa-bars"></i>
+		</a>
+	</div>
+	<div class="kb-container" id="mainContainer">
+		<header class="kb-header">
+			<!--span>KitchenBrains</span-->
+			<span class="logo">
+				<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+			</span>
+			<span id="stationname" remove="tag" sec:authentication="name">thymeleaf</span>
+			<span id="ipaddress" th:text="${#authentication.principal.ipAddress}" hidden>thymeleaf</span>
+			<span id="appName" th:text="${#authentication.principal.appName}" hidden>thymeleaf</span>
+			<div style="display:flex;gap:25px;">
+				<button id="home" class="topbar-button">
+					<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/home.png" alt="Home">Home</button>
+				<button id="setting" class="topbar-button">
+					<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/setting.png"
+						alt="Setting">Setting</button>
+				<button id="bluetooth" class="topbar-button">
+					<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Bluetooth_g.png" alt="Bluetooth"></button>
+				<button id="wifi" class="topbar-button">
+					<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/wifi.png" alt="Wi-Fi"></button>
+
+				<button id="help" class="topbar-button">
+					<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Help_g.png" alt="Help"></button>
+
+			</div>
+			<input type="file" id="fileInput" accept=".json" />
+			<input type="file" id="imageInput" accept="image/*" style="display: none;" />
+		</header>
+
+		<main id="homeScreen">
+			<div class="grid" id="recipeGrid"></div>
+			<footer class="footer">
+				<div class="system-time">
+					<i class="fa-regular fa-clock"></i>
+					<label id="timeLabel"></label>
+				</div>
+				<!--div class="dropdown-container dropdown-container-food">
+					<button class="dropdown-button" id="foodGroupButton">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/FoodGroup.png" alt="Food Group">
+						Food Group
+					</button>
+					<ul class="dropdown-menu dropmenu1" id="foodGroupDropdown">
+						<!-- Food Group items dynamically added>
+					</ul>
+				</div>
+				<div class="dropdown-container dropdown-container-day">
+					<button class="dropdown-button" id="dayPartsButton">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/day-parts.png" alt="Day Parts">
+						Day Parts
+					</button>
+					<ul class="dropdown-menu dropmenu1" id="dayPartsDropdown">
+						< Day Parts items dynamically added>
+					</ul>
+				</div-->
+				<div class="bottombar">
+					<div class="dropdown-container dropdown-container-food">
+						<button class="dropdown-button" id="foodGroupButton">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/FoodGroup.png" alt="Food Group">
+							Food Group
+						</button>
+						<ul class="dropdown-menu dropmenu1" id="foodGroupDropdown">
+							<!-- Food Group items dynamically added -->
+						</ul>
+					</div>
+					<button id="counter" class="bottombar-button" disabled>
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/counter_g.png"
+							alt="counter">Counter</button>
+					<button id="build" class="bottombar-button" disabled><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/Build_g.png"
+							alt="Build">Build</button>
+					<button id="active" class="bottombar-button" disabled>
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Active_g.png"
+							alt="Active">Active</button>
+					<div class="dropdown-container dropdown-container-day">
+						<button class="dropdown-button" id="dayPartsButton">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/day-parts.png" alt="Day Parts">
+							Day Parts
+						</button>
+						<ul class="dropdown-menu dropmenu1" id="dayPartsDropdown">
+							<!-- Day Parts items dynamically added -->
+						</ul>
+					</div>
+					<button id="transfer" class="bottombar-button" disabled>
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/transfer_g.png"
+							alt="Transfer">Transfer</button>
+				</div>
+				<div class="page-controls">
+					<button id="prevPageBtn"><i class="fas fa-arrow-left"></i></button>
+					<div id="pageInfo">1/1</div>
+					<button id="nextPageBtn"><i class="fas fa-arrow-right"></i></button>
+				</div>
+			</footer>
+		</main>
+	</div>
+
+
+	<div class="modal-overlay" id="recipeEditorModal">
+		<div class="modal-content">
+			<header class="kb-header">
+				<!--span id="editorHeaderTitle">Edit Beef Patty</span-->
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+				<span class="close-button" id="closeButton" hidden>&times;</span>
+			</header>
+			<div id="recipeEditor">
+				<div class="content">
+					<div class="left-panel">
+
+						<div id="recipeNameButton" contenteditable="true">Beef Patty</div>
+						<button id="imageButton" title="Click to change image"></button>
+						<input type="file" id="imageUploadInput" accept="image/*" style="display: none;">
+
+						<button class="panel-button" id="buildInfoBtn">Build Information</button>
+						<button class="panel-button" id="maxBatchBtn">Max Batch Count</button>
+						<button class="panel-button delete-button" id="deleteRecipeBtn">Delete Recipe</button>
+						<div id="prepMoreContainer"
+							style="color:white; display:flex; align-items:center; justify-content:center; gap:10px; flex-direction:row;">
+							<label class="containercheckbox">Prep More
+								<input type="checkbox" id="prepMoreCheckbox">
+								<span class="checkmarkbox"></span>
+							</label>
+						</div>
+					</div>
+
+					<div id="content1" class="table-wrapper" style="display:none;"></div>
+
+					<div id="content2" class="table-wrapper">
+					</div>
+				</div>
+
+
+				<footer class="footer">
+					<div class="footer-left">
+						<button id="saveEditorButton"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png">Save</button>
+						<button id="cancelEditorButton"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png">Back</button>
+						<!--button id="downloadEditorButton"><i class="fa-solid fa-download"></i>Download</button-->
+					</div>
+					<div class="footer-left">
+						<label class="slide-toggle">
+							<input type="checkbox" id="pageToggle" onchange="toggleStage()" />
+							<span class="slider"></span>
+						</label>
+					</div>
+				</footer>
+
+			</div>
+		</div>
+	</div>
+
+	<div class="overlay" id="maxBatchCountPopup" style="display: none;">
+		<div class="popup" tabindex="0">
+			<div class="popup-header" id="popup-title">Batch Count Limit</div>
+			<div class="popup-body">
+				<div class="batch-label">Max Batch Count</div>
+				<div class="batch-count-control" role="spinbutton" aria-valuemin="0" aria-valuemax="20"
+					aria-valuenow="4" tabindex="0">
+					<div class="arrow-btn" id="arrow-up"></div>
+					<div class="batch-count-display" id="batch-count">04</div>
+					<div class="arrow-btn" id="arrow-down"></div>
+				</div>
+			</div>
+			<div class="popup-footer">
+				<button type="button" class="btn" id="btn-ok">Ok</button>
+				<button type="button" class="btn" id="btn-cancel">Cancel</button>
+			</div>
+		</div>
+	</div>
+
+	<!-- ========== HACCP/User Group Modal========== -->
+	<div class="modal-overlay" id="groupModal" style="display:none;">
+		<div class="modal-content">
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+			<div class="modal-body">
+				<!-- HACCP Group -->
+				<section class="haccp-group">
+					<h3>HACCP Group</h3>
+					<div class="haccp-group-grid">
+						<button class="haccp-btn green" id="vegetableGroup">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Vegetable.png" alt="Vegetable">
+							VEGETABLE</button>
+						<button class="haccp-btn yellow" id="poultryGroup">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/poultry.png" alt="Poultry">
+							POULTRY</button>
+						<button class="haccp-btn red" id="meatGroup">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/meat.png" alt="Meat">
+							MEAT</button>
+						<button class="haccp-btn blue" id="seaFoodGroup">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/seafood.png" alt="Sea Food">
+							SEA FOOD</button>
+					</div>
+					<button class="action-btn green" id="AddNewRecipebtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/add-01.png" alt="AddNewRecipe">
+						Add New Recipe
+					</button>
+				</section>
+
+				<!-- User Group -->
+				<section class="user-group">
+					<h3>User Group</h3>
+					<div class="group-grid" id="userGroupContainer">
+						<!-- Dynamic buttons will be inserted here -->
+					</div>
+				</section>
+			</div>
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="addUserBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/add-01.png" alt="AddUserGroup">
+						Add User Group
+					</button>
+					<button id="deleteUserBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/delete.png" alt="delete">
+						Delete User Group
+					</button>
+					<button id="continueRecipeEdit">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Continue
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+	<!--======== Add User Modal======= -->
+	<div class="modal-overlay" id="addUserModal" style="display:none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+			<div class="modal-body">
+				<label for="userNameInput">User Name:</label>
+				<input type="text" id="userNameInput" placeholder="Enter user name">
+				<div>
+					<label>Choose Color:</label>
+					<div id="colorGrid" class="color-grid"></div>
+				</div>
+
+			</div>
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="confirmUserBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="cancelUserBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+
+	<!-- =================== ALERT LIST MODAL =================== -->
+	<div class="modal-overlay" id="alertListModal" style="display:none;">
+		<div class="modal-content">
+
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+
+			<!-- Modal Body -->
+			<div class="modal-body">
+
+				<!-- Add New Button -->
+				<div style="text-align:right; margin-bottom:10px;">
+					<button class="action-btn green" id="addNewAlertBtn">+ Add New</button>
+				</div>
+
+				<!-- Scrollable List -->
+				<div id="alertListContainer" class="scroll-area"></div>
+
+			</div>
+
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveListBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeListModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+
+		</div>
+	</div>
+
+
+	<!-- =================== EDIT ALERT MODAL =================== -->
+	<div class="modal-overlay" id="editAlertModal" style="display:none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+
+			<!-- Body -->
+			<div class="edit-body">
+				<!-- LEFT: Alert Name & Image -->
+				<div class="left-col">
+					<label>Alert Name</label>
+					<input type="text" id="alertName" class="kb-input green">
+
+					<label>Select Image</label>
+					<div class="image-box">
+						<img id="alertImage" src="/external-files/ApplicationFiles/IMAGES/default.png"
+							alt="Alert Image">
+					</div>
+					<button class="action-btn green" id="changeAlertImageBtn">Change Image</button>
+					<input type="file" id="AlertimageUpload" accept="image/*" style="display:none;">
+					<div class="setting-group">
+						<label>Pattern</label>
+						<div class="toggle-group" id="patternToggle">
+							<div class="toggle-option active" data-value="1">1</div>
+							<div class="toggle-option" data-value="2">2</div>
+							<div class="toggle-option" data-value="3">3</div>
+							<div class="toggle-option" data-value="4">4</div>
+							<div class="toggle-option" data-value="5">5</div>
+						</div>
+						<img id="patternImage" class="icon-img"
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/alarm-L1-01.png" />
+					</div>
+
+					<div class="setting-group">
+						<label>Volume</label>
+						<div class="toggle-group" id="volumeToggle">
+							<div class="toggle-option active" data-value="1">1</div>
+							<div class="toggle-option" data-value="2">2</div>
+							<div class="toggle-option" data-value="3">3</div>
+							<div class="toggle-option" data-value="4">4</div>
+							<div class="toggle-option" data-value="5">5</div>
+						</div>
+						<img id="volumeImage" class="icon-img"
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/volume-01-01.png" />
+					</div>
+
+				</div>
+
+				<!-- RIGHT: Pattern, Volume, and Time -->
+				<div class="right-col">
+
+					<!-- Start Time -->
+					<div class="time-section">
+						<div class="time-picker">
+							<h3>Start Time</h3>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="startHH-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="startHH">05</div>
+								<button class="alertarrow down" data-type="startHH-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>HH</label>
+							</div>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="startMM-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="startMM">00</div>
+								<button class="alertarrow down" data-type="startMM-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>MM</label>
+							</div>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="startAP-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="startAP">AM</div>
+								<button class="alertarrow down" data-type="startAP-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>AM/PM</label>
+							</div>
+						</div>
+					</div>
+					<!-- End Time -->
+					<div class="time-section">
+						<div class="time-picker">
+							<h3>End Time</h3>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="endHH-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="endHH">10</div>
+								<button class="alertarrow down" data-type="endHH-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>HH</label>
+							</div>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="endMM-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="endMM">19</div>
+								<button class="alertarrow down" data-type="endMM-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>MM</label>
+							</div>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="endAP-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="endAP">AM</div>
+								<button class="alertarrow down" data-type="endAP-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>AM/PM</label>
+							</div>
+						</div>
+					</div>
+
+					<!-- Repeat Every -->
+					<div class="time-section">
+						<div class="time-picker">
+							<h3>Repeat Every</h3>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="repeatHH-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="repeatHH">00</div>
+								<button class="alertarrow down" data-type="repeatHH-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>HH</label>
+							</div>
+							<div class="time-unit">
+								<button class="alertarrow up" data-type="repeatMM-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="repeatMM">00</div>
+								<button class="alertarrow down" data-type="repeatMM-down"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+								<label>MM</label>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveAlertBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeEditModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+
+		</div>
+	</div>
+
+
+	<!-- Display Setting Modal -->
+	<div class="modal-overlay" id="displayModal" style="display:none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+			<div class="modal-body">
+				<h3>Screen Brightness settings</h3>
+				<div class="brightness-control">
+					<div class="brightness-progress-container" id="brightnessprogressContainer">
+						<div class="brightness-progress-bg"></div>
+						<div class="brightness-progress-bar" id="brightnessprogressBar"></div>
+						<div class="brightness-progress-label">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/pbbk12.png" alt="Overlay">
+						</div>
+					</div>
+				</div>
+				<div class="volume-control-buttons">
+					<button id="brightnessdecreaseBtn"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/brightness-01.png"
+							alt="brightnessdecrease"></button>
+					<div class="brightness-progress-value" id="brightnessValue"></div>
+					<button id="brightnessincreaseBtn"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/brightness-03.png"
+							alt="brightnessincrease"></button>
+				</div>
+			</div>
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveDisplayModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeDisplayModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+
+		</div>
+	</div>
+
+	<!--====== Volume and Sounds Setting Modal ========-->
+	<div class="modal-overlay" id="volumeSoundsModal" style="display:none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+
+			<div class="modal-body">
+				<h3>Volume settings</h3>
+				<div class="volume-control">
+					<div class="progress-container" id="progressContainer">
+						<div class="progress-bg"></div>
+						<div class="progress-bar" id="progressBar"></div>
+						<div class="progress-label">
+							<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/pbbk12.png" alt="Overlay">
+						</div>
+					</div>
+				</div>
+				<div class="volume-control-buttons">
+					<button id="volumedecreaseBtn"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/volume-01.png"
+							alt="volumedecrease"></button>
+					<div class="progress-value" id="SettingVolumeValue"></div>
+					<button id="volumeincreaseBtn"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/volume-03.png"
+							alt="volumeincrease"></button>
+				</div>
+			</div>
+
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveVolumeSoundsModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeVolumeSoundsModalBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+
+		</div>
+	</div>
+
+	<!-- Day Parts Config Modal -->
+	<div class="modal-overlay" id="dayPartsModal" style="display:none;">
+		<div class="modal-content">
+
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+				<span class="title">Day Parts Config</span>
+			</header>
+
+			<!-- Body -->
+			<div class="modal-body-dayparts">
+
+				<!-- Left Menu -->
+				<div class="dayparts-menu">
+					<button class="menu-item">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Breakfast.png">
+						BREAKFAST
+					</button>
+					<button class="menu-item">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Lunch.png">
+						LUNCH
+					</button>
+					<button class="menu-item">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Dinner.png">
+						DINNER
+					</button>
+					<button class="menu-item">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Late-Night.png">
+						LATE NIGHT
+					</button>
+
+					<label class="auto-toggle">
+						<input type="checkbox" id="autoDayPartsEnabled">
+						<span>Enable Auto DayParts</span>
+					</label>
+				</div>
+
+				<!-- Right Panel -->
+				<div class="dayparts-config">
+					<div class="time-section">
+						<h3>Start Time</h3>
+						<div class="time-picker">
+							<div class="time-unit">
+								<button class="Dparrow" data-type="DpstartHH-up"><img
+										src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+								<div class="value" id="DstartHH">05</div>
+									<button class="Dparrow" data-type="DpstartHH-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>HH</label>
+								</div>
+								<div class="time-unit">
+									<button class="Dparrow" data-type="DpstartMM-up"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+									<div class="value" id="DstartMM">05</div>
+									<button class="Dparrow" data-type="DpstartMM-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>MM</label>
+								</div>
+								<div class="time-unit">
+									<button class="Dparrow" data-type="DpstartAP-up"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+									<div class="value" id="DstartAp">AM</div>
+									<button class="Dparrow" data-type="DpstartAP-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>AM/PM</label>
+								</div>
+							</div>
+						</div>
+
+						<div class="time-section">
+							<h3>End Time</h3>
+							<div class="time-picker">
+								<div class="time-unit">
+									<button class="Dparrow" data-type="DpendHH-up"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+									<div class="value" id="DpendHH">05</div>
+									<button class="Dparrow" data-type="DpendHH-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>HH</label>
+								</div>
+								<div class="time-unit">
+									<button class="Dparrow" data-type="DpendMM-up"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+									<div class="value" id="DpendMM">05</div>
+									<button class="Dparrow" data-type="DpendMM-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>MM</label>
+								</div>
+								<div class="time-unit">
+									<button class="Dparrow" data-type="DpendAP-up"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+									<div class="value" id="DpendAp">AM</div>
+									<button class="Dparrow" data-type="DpendAP-down"><img
+											src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+									<label>AM/PM</label>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			<!-- FOOTER -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveDayPartsBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeDayPartsBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+
+	<!-- Dim Timer Setting Modal -->
+	<div class="modal-overlay" id="dimTimerModal" style="display:none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+
+			<!-- Body -->
+			<div class="modal-body dim-center">
+				<!-- Dim Timer -->
+				<div class="dim-control">
+					<h3>Dim Timer<br><small>[0–180] minutes</small></h3>
+					<div class="control-box">
+						<button class="arrow up" data-type="timer-up"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+						<div class="value-box" id="dimTimerValue">15</div>
+						<button class="arrow down" data-type="timer-down"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+					</div>
+				</div>
+
+				<!-- Dim Brightness -->
+				<div class="dim-control">
+					<h3>Dim Brightness<br><small>[1–6] Brigthness level</small></h3>
+					<div class="control-box">
+						<button class="arrow up" data-type="brightness-up"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/up-hover.png"></button>
+						<div class="value-box" id="dimBrightnessValue">6</div>
+						<button class="arrow down" data-type="brightness-down"><img
+								src="/external-files/ApplicationFiles/IMAGES/KB_icons/down-hover.png"></button>
+					</div>
+				</div>
+			</div>
+
+			<!-- Footer -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="saveDimTimerBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png" alt="Save">
+						Save
+					</button>
+					<button id="closeDimTimerBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+
+	<!-- Settings Modal -->
+	<div class="modal-overlay" id="settingsModal" style="display: none;">
+		<div class="modal-content">
+			<!-- Header -->
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+			</header>
+			<!-- Body with menu buttons -->
+			<div class="modal-body">
+				<div class="menu-grid">
+					<button class="menu-btn" id="RecipeEditButton">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/recipe-programming.png">
+						Recipe Programming</button>
+					<button class="menu-btn" id="DisplaySettings">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Display-Settings.png">
+						Display Settings</button>
+					<button class="menu-btn" id="VolumeandSoundSettings">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/volume-&-sounds.png">
+						Volume &Sounds</button>
+					<button class="menu-btn" id="openDayPartsBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/daypartsconfiguration.png">
+						Day Parts Configuration</button>
+					<button class="menu-btn" id="alertsBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/stor-alert-setting.png">
+						Store Alert Settings</button>
+					<button class="menu-btn" id="openDimTimerBtn">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/Display-Settings.png">
+						Dim TimerSettings</button>
+				</div>
+			</div>
+			<!-- Footer -->
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="cancelSettings">
+						<img src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png" alt="Back">
+						Back
+					</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+
+	<!-- Modal -->
+	<div class="modal-overlay" id="buildInfoModal">
+		<div class="modal-content">
+			<header class="kb-header">
+				<span class="logo">
+					<img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="KitchenBrains Logo">
+				</span>
+				<span class="close-button" id="closeBuildInfoModal" hidden>&times;</span>
+			</header>
+
+			<div class="modal-body">
+				<!-- Current Build Image Preview -->
+				<div class="current-image">
+					<h3>Current Build Image</h3>
+					<button id="currentBuildImage" title="Click to change image"></button>
+				</div>
+
+				<!-- Upload New Build Image -->
+				<div class="new-image">
+					<h3>Upload New Build Image</h3>
+					<button id="BuildimageButton" title="Click to change image"></button>
+					<input type="file" id="BuildimageUploadInput" accept="image/*" style="display: none;">
+				</div>
+			</div>
+			<footer class="footer">
+				<div class="footer-right">
+					<button id="savebuildInfo"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/save-big.png">Save</button>
+					<button id="cancelbuildInfo"><img
+							src="/external-files/ApplicationFiles/IMAGES/KB_icons/back.png">Back</button>
+				</div>
+			</footer>
+		</div>
+	</div>
+
+	<div id="alertModal" class="alert-modal" style="display: none;">
+		<div class="alert-modal-content">
+			<!--span class="alert-modal-close" id="closeAlertModal">&times;</span-->
+			</br>
+			</br>
+			<p id="alertSuccess" class="alert-message-success"></p>
+			</br>
+			<button id="closeAlertModal">OK</button>
+		</div>
+	</div>
+
+	<!-- Custom Confirm Modal -->
+	<div id="confirmModal" class="modal-overlay">
+		<div class="modal-box">
+			<h3 id="confirmTitle">Warning!</h3>
+			<p id="confirmMessage">Are you sure you want to delete?</p>
+			<div class="modal-actions">
+				<button id="confirmNo">Cancel</button>
+				<button id="confirmYes">Ok</button>
+
+			</div>
+		</div>
+	</div>
+
+	<!-- Modal -->
+	<div class="modal-overlay" id="modalspinner">
+		<div class="modal-box-spinner">
+			<div id="modalMessage">
+				Copying files...
+				<div class="spinner">
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+					<div></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<!-- Modal -->
+	<div class="modal-overlay" id="modalfilecopy">
+		<div class="modal-box-transfer">
+			<div id="modalMessage">
+				Transfering files
+				<div class="file-animation-container">
+					<div class="file-icon" id="fileIcon"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+	<script src="/external-files/ApplicationFiles/JS/dashboard.js"></script>
+</body>
+
+
+
+
+</html>

@@ -1,0 +1,155 @@
+<!--DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+    <head>
+        <title>Spring Security Example </title>
+    </head>
+    <body>
+        <div th:if="${param.error}">
+            Invalid username and password.
+        </div>
+        <div th:if="${param.logout}">
+            You have been logged out.
+        </div>
+        <form th:action="@{/login}" method="post">
+            <div><label> User Name : <input type="text" name="username"/> </label></div>
+            <div><label> Password: <input type="password" name="password"/> </label></div>
+            <div><input type="submit" value="Sign In"/></div>
+        </form>
+    </body>
+</html-->
+<!--DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+
+<head>
+	<meta charset="UTF-8" name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto&display=swap" rel="stylesheet">
+	<link rel="stylesheet" type="text/css" href="/external-files/ApplicationFiles/CSS/login.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+	<title>Connect to Recipe Timer</title>
+
+</head>
+
+<body>
+	<div class="connect-box">
+		<h1>Connect to Recipe Timer</h1>
+		<p>Enter the device IP address below to continue</p>
+		<div th:if="${param.error}">
+			Invalid ip address.
+		</div>
+		<div th:if="${param.logout}">
+			You have been disconnected.
+		</div>
+		<form id="myForm" th:action="@{/login}" method="post">
+			<input type="text" id="username" name="username" class="input-field" placeholder="e.g. 192.168.1.100"
+				oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+			<input type="password" id="password" name="password" hidden />
+			<button class="btn" id="submitButton" type="submit" disabled>Connect</button>
+		</form>
+		<p id="status" class="status"></p>
+		<div id="progressBarContainer" style="display: none;">
+			<div id="progressBar"></div>
+		</div>
+	</div>
+
+	<script src="/external-files/ApplicationFiles/JS/login.js"></script>
+</body>
+
+</html-->
+
+
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Connect - KitchenBrains Recipe Timer</title>
+
+    <!-- Fonts and Icons -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"/>
+
+    <!-- Stylesheet -->
+    <!--link rel="stylesheet" href="./CSS/style.css"/-->
+	<link rel="stylesheet" type="text/css" href="/external-files/ApplicationFiles/CSS/login.css">
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="topnav">
+        <a href="#" class="logo-link">
+            <img src="/external-files/ApplicationFiles/IMAGES/logo.png" alt="Company Logo" class="company-logo" />
+        </a>
+        <div class="nav-links" id="navLinks">
+            <a href="https://www.kitchenbrains.com/our-story">About</a>
+            <a href="https://www.kitchenbrains.com/">Contact</a>
+        </div>
+        <a href="javascript:void(0);" class="icon" onclick="toggleNav()" aria-label="Toggle Navigation">
+            <i class="fa fa-bars"></i>
+        </a>
+    </div>
+
+    <!-- Login Container -->
+    <div class="login-container">
+        <!-- Image Slideshow Section -->
+        <div class="slideshow-section">
+            <div class="slideshow-container">
+                <img class="mySlides" src="/external-files/ApplicationFiles/IMAGES/slideshow/image1.png" alt="Slide 1" style="display: block;" />
+                <img class="mySlides" src="/external-files/ApplicationFiles/IMAGES/slideshow/image2.png" alt="Slide 2" />
+                <img class="mySlides" src="/external-files/ApplicationFiles/IMAGES/slideshow/image3.png" alt="Slide 3" />
+            </div>
+        </div>
+
+        <!-- Login Form Section -->
+        <div class="form-section">
+            <div class="login-form-wrapper">
+                <div class="login-header">
+                    <h2>Connect to Recipe Timer!</h2>
+                    <p>Please Enter the Device IP Address</p>
+                </div>
+				<div th:if="${param.error}">
+					Invalid ip address.
+				</div>
+				<div th:if="${param.logout}">
+					You have been disconnected.
+				</div>
+                <form id="loginForm" th:action="@{/login}" method="post">
+                    <div class="input-group">
+                        <input type="text" id="username" name="username" class="input-field" placeholder="e.g. 182.167.8.110" oninput="this.value = this.value.replace(/[^0-9.]/g, '')" />
+                    </div>
+                    <div class="input-group" style="display: none;">
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" required />
+                    </div>
+                    <button type="submit" class="login-btn" id="submitButton" disabled>Connect</button>
+                </form>
+				<div id="progressBarContainer" style="display: none;">
+					<div id="progressBar"></div>
+				</div>
+            </div>
+        </div>
+    </div>
+	
+	<!-- Modal -->
+	<div class="modal-overlay" id="modalfilecopy">
+	  <div class="modal-box-reciever">
+	    <div id="modalMessage">
+	      Receiving files
+	      <div class="file-animation-container">
+	        <div class="file-icon" id="fileIcon"></div>
+	      </div>
+
+	      <!-- Progress bar section -->
+	      <div class="progress-container">
+	        <div class="progress-bar" id="modalProgressBar"></div> <!-- ✅ changed ID -->
+	      </div>
+	    </div>
+	  </div>
+	</div>
+    <!-- Scripts -->
+    <!--script src="./JS/script.js"></script-->
+	<script src="/external-files/ApplicationFiles/JS/login.js"></script>
+</body>
+</html>
